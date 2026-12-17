@@ -79,6 +79,11 @@ WORKDIR /workdir/guest-components/confidential-data-hub/hub
 RUN cargo build --release --no-default-features --features "bin,cli" --bin secret
 RUN cp /workdir/guest-components/target/release/secret /tools/secret
 
+# keyprovider used by skopeo to create encrypted images
+WORKDIR /workdir/guest-components
+RUN cargo build --release --locked -p coco_keyprovider
+RUN cp /workdir/guest-components/target/release/coco_keyprovider /tools/coco_keyprovider
+
 # Build kbs-client
 WORKDIR /workdir/trustee/tools/kbs-client
 RUN cargo build -p kbs-client --locked --release --features "all-attesters"
@@ -154,4 +159,7 @@ COPY requirements.txt /tmp/requirements.txt
 RUN pip install --no-cache-dir -r /tmp/requirements.txt
 
 COPY --from=build-container /tools /tools
-ENV PATH="/tools:${PATH}"
+COPY hack/encrypt-image.sh /tools/encrypt-image
+COPY hack/ocicrypt.conf /etc/ocicrypt.conf
+ENV PATH="/tools:${PATH}" \
+    OCICRYPT_KEYPROVIDER_CONFIG=/etc/ocicrypt.conf

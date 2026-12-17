@@ -21,3 +21,7 @@ Containerfile.test-vendor
 .vscode/
 .idea/
 .mcp.json
+
+# Python bytecode
+__pycache__/
+*.pyc
